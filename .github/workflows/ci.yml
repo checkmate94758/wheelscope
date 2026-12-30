@@ -1,0 +1,96 @@
+name: Check release tools
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: '3.10'
+            packaging: '26.4'
+          - os: ubuntu-latest
+            python: '3.15'
+            packaging: '26.4'
+          - os: windows-latest
+            python: '3.13'
+            packaging: '26.4'
+          - os: macos-latest
+            python: '3.14'
+            packaging: '26.4'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install . "packaging==${{ matrix.packaging }}"
+      - run: python -m unittest discover -s tests -v
+      - run: wheelscope --demo --policy examples/policy.json
+      - name: Exercise the standalone application
+        run: |
+          python -I scripts/build_zipapp.py dist/wheelscope.pyz
+          python -I -S dist/wheelscope.pyz --demo -f json
+          python -I -S dist/wheelscope.pyz --demo -f html > report.html
+
+  quality:
+    name: Packaging and GitHub Action
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: python -m pip install ruff==0.17.8 mypy==2.5.0 build==1.6.1 packaging==26.4
+      - run: ruff check src scripts tests
+      - run: ruff format --check src scripts tests
+      - run: mypy src scripts tests
+      - name: Build wheel from source distribution and create demo artifacts
+        run: |
+          python -m build
+          python -m pip install --no-deps dist/*.whl
+          mkdir "release wheels"
+          python -c "from pathlib import Path; from wheelscope.demo import make_demo; make_demo(Path('release wheels'))"
+      - name: Check the report-only default on a release with differences
+        id: report
+        uses: ./
+        with:
+          path: 'release wheels'
+          policy: examples/policy.json
+      - name: Require the two remaining differences to fail strict mode
+        id: strict
+        continue-on-error: true
+        uses: ./
+        with:
+          path: 'release wheels'
+          policy: examples/policy.json
+          check: 'true'
+      - name: Verify strict mode and the JSON output
+        if: always()
+        env:
+          OUTCOME: ${{ steps.strict.outcome }}
+          REPORT_CODE: ${{ steps.report.outputs.exit-code }}
+          STRICT_CODE: ${{ steps.strict.outputs.exit-code }}
+        run: |
+          test "$REPORT_CODE" = 0
+          test "$OUTCOME" = failure
+          test "$STRICT_CODE" = 1
+          status=0
+          wheelscope 'release wheels' --policy examples/policy.json --check -f json > result.json || status=$?
+          test "$status" = 1
+          python -c "import json; r=json.load(open('result.json'))['summary']; assert r['differences']==2 and r['allowed']==1"

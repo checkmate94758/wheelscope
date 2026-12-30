@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wheelscope"
+version = "0.1.0"
+description = "Find missing modules, stubs, entry points and dependency differences across Python wheels of one release."
+requires-python = ">=3.10"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["packaging>=26.4"]
+keywords = ["wheel", "packaging", "cibuildwheel", "release", "ci"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Build Tools",
+]
+
+[project.urls]
+Repository = "https://github.com/checkmate94758/wheelscope"
+Issues = "https://github.com/checkmate94758/wheelscope/issues"
+Changelog = "https://github.com/checkmate94758/wheelscope/blob/main/CHANGELOG.md"
+
+[project.scripts]
+wheelscope = "wheelscope.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 96
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["src"]
+
+[tool.coverage.run]
+branch = true
+source = ["wheelscope"]
+
+[tool.coverage.report]
+show_missing = true

@@ -1,0 +1,56 @@
+name: WheelScope
+description: Compare modules, stubs, entry points and dependencies across wheels of one release.
+inputs:
+  path:
+    description: Directory containing the wheels directly.
+    required: false
+    default: dist
+  policy:
+    description: Optional JSON policy file from a trusted source.
+    required: false
+    default: ''
+  check:
+    description: Set to true to fail the step when a review is needed.
+    required: false
+    default: 'false'
+outputs:
+  exit-code:
+    description: CLI exit status when the comparison ran. Empty if setup failed.
+    value: ${{ steps.compare.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - name: Compare release wheels
+      id: compare
+      shell: bash
+      env:
+        WS_PATH: ${{ inputs.path }}
+        WS_POLICY: ${{ inputs.policy }}
+        WS_CHECK: ${{ inputs.check }}
+      run: |
+        set -euo pipefail
+        flags=(-f markdown)
+        case "$WS_CHECK" in
+          true) flags+=(--check) ;;
+          false) ;;
+          *) echo "WheelScope expects check to be true or false." >&2; exit 2 ;;
+        esac
+        if [[ -n "$WS_POLICY" ]]; then flags+=("--policy=$WS_POLICY"); fi
+        work="$(mktemp -d)"
+        trap 'rm -f -- "$work/wheelscope.pyz" "$work/report.md"; rmdir -- "$work" || true' EXIT
+        python -I "$GITHUB_ACTION_PATH/scripts/build_zipapp.py" "$work/wheelscope.pyz"
+        code=0
+        python -I -S "$work/wheelscope.pyz" "${flags[@]}" -- "$WS_PATH" > "$work/report.md" || code=$?
+        if [[ "$code" = 0 || "$code" = 1 ]]; then
+          if [[ ! -s "$work/report.md" ]] || ! { cat "$work/report.md" >> "$GITHUB_STEP_SUMMARY"; } 2>/dev/null; then
+            echo "WheelScope could not write the job summary." >&2
+            exit 2
+          fi
+        fi
+        { echo "exit-code=$code" >> "$GITHUB_OUTPUT"; } 2>/dev/null || exit 2
+        case "$code" in
+          0) echo "WheelScope finished. See the job summary." ;;
+          1) echo "WheelScope found differences to review. See the job summary." >&2 ;;
+          *) echo "WheelScope could not complete the comparison." >&2 ;;
+        esac
+        exit "$code"

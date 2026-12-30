@@ -1,0 +1,203 @@
+{
+  "scrapy-rss-0.1.9": {
+    "project": "scrapy-rss",
+    "version": "0.1.9",
+    "wheels": [
+      {
+        "url": "https://files.pythonhosted.org/packages/4f/ff/2cec320ece3966c5c57e213668ff9a0a5b083cdd723b19f937f2bf7fbda6/scrapy_rss-0.1.9-py33-none-any.whl",
+        "sha256": "48be92f7d033f626600e320526c8cc6fec42dfc314ecbb8ddb1a327be750b07e",
+        "size": 14664
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/66/cf/ee1edcb1a53f03f1ff3d2488f5af940c017af71e83cb3cd199a3be059961/scrapy_rss-0.1.9-py38-none-any.whl",
+        "sha256": "901539c952684bfbaec55f9c43e3b699d593828ca8d24b3293ac2c0c1815391c",
+        "size": 12237
+      }
+    ],
+    "groups": [
+      {
+        "kind": "requires-dist",
+        "missing_from": [
+          1
+        ],
+        "items": [
+          "scrapy>=1.3.1"
+        ]
+      },
+      {
+        "kind": "requires-dist",
+        "missing_from": [
+          2
+        ],
+        "items": [
+          "cryptography<2",
+          "pyopenssl<17.3",
+          "scrapy<1.5"
+        ]
+      }
+    ]
+  },
+  "numba-0.66.0": {
+    "project": "numba",
+    "version": "0.66.0",
+    "wheels": [
+      {
+        "url": "https://files.pythonhosted.org/packages/9e/02/970796b4daa709604cde22e87a7cda9bde473c278ea4a75f59fe38cee47f/numba-0.66.0-cp311-cp311-macosx_12_0_arm64.whl",
+        "sha256": "bbd531c327557a9004507fa6bff06c53ab51a7a5776b75261bb9cef1efe2b2ea",
+        "size": 2727049
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/8c/99/33a6ed9c1a0b5e42efa98eb0edf617d61dca576c82625947377b1d4540c9/numba-0.66.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "sha256": "fc6629becb21a867d85401ec89f426dd24c484a4193ade8a38309debfd1529ca",
+        "size": 3808870
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/5e/c9/9476940bc6d5caf5c0cf2e4c5feecbf01244bbe6f914614082dd7a3e520e/numba-0.66.0-cp311-cp311-win_amd64.whl",
+        "sha256": "fb601841d9e02e6237bb6522e36d0741614be3cfe2b482a6f00a41b5ba209443",
+        "size": 2780225
+      }
+    ],
+    "groups": [
+      {
+        "kind": "stub",
+        "missing_from": [
+          3
+        ],
+        "items": [
+          "numba/_dispatcher.pyi",
+          "numba/_helperlib.pyi",
+          "numba/core/ccallback.pyi",
+          "numba/core/decorators.pyi",
+          "numba/core/dispatcher.pyi",
+          "numba/core/extending.pyi",
+          "numba/core/types/__init__.pyi",
+          "numba/core/types/abstract.pyi",
+          "numba/core/types/function_type.pyi",
+          "numba/core/types/functions.pyi",
+          "numba/np/ufunc/dufunc.pyi",
+          "numba/np/ufunc/gufunc.pyi",
+          "numba/np/ufunc/ufunc_base.pyi"
+        ]
+      }
+    ]
+  },
+  "openshell-0.0.54": {
+    "project": "openshell",
+    "version": "0.0.54",
+    "wheels": [
+      {
+        "url": "https://files.pythonhosted.org/packages/68/70/f5dd864f0430f2d18fda1e80dd50b31e0278c8b16f554af3ac6a1ac8c969/openshell-0.0.54-py3-none-macosx_13_0_arm64.whl",
+        "sha256": "b30a48b7ba21d35a4790a88ffcd1852e1d97f40a4c98883070e94238a152f720",
+        "size": 15849223
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/e4/a9/acadbeb026f55289db8b6ee9bfc11f7e1be3a47a2b52fb5bb1aa9a97fe5d/openshell-0.0.54-py3-none-manylinux_2_39_aarch64.whl",
+        "sha256": "f44fbeeaf7fe6a01a47353d6663fbc379ecdc3b7094231adaafcf24350c8a90d",
+        "size": 19279636
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/3c/22/1010de6def2e93f5991dda8ecd82206f7ffd3f24408464081f28d3f50dcc/openshell-0.0.54-py3-none-manylinux_2_39_x86_64.whl",
+        "sha256": "99aa7dca10b000cf1a8ba3bde4f94b3bdfe83e31b34124990f19a4121131b9b1",
+        "size": 20066059
+      }
+    ],
+    "groups": [
+      {
+        "kind": "module",
+        "missing_from": [
+          2,
+          3
+        ],
+        "items": [
+          "openshell/_proto/datamodel_pb2.py",
+          "openshell/_proto/datamodel_pb2_grpc.py",
+          "openshell/_proto/inference_pb2.py",
+          "openshell/_proto/inference_pb2_grpc.py",
+          "openshell/_proto/openshell_pb2.py",
+          "openshell/_proto/openshell_pb2_grpc.py",
+          "openshell/_proto/sandbox_pb2.py",
+          "openshell/_proto/sandbox_pb2_grpc.py"
+        ]
+      },
+      {
+        "kind": "stub",
+        "missing_from": [
+          2,
+          3
+        ],
+        "items": [
+          "openshell/_proto/datamodel_pb2.pyi",
+          "openshell/_proto/inference_pb2.pyi",
+          "openshell/_proto/openshell_pb2.pyi",
+          "openshell/_proto/sandbox_pb2.pyi"
+        ]
+      }
+    ]
+  },
+  "numba": {
+    "project": "numba",
+    "version": "0.68.1",
+    "wheels": [
+      {
+        "url": "https://files.pythonhosted.org/packages/0f/da/b80648b23f955fb7c6b59f6598f478d4afb650d0e627882796f73bbabd22/numba-0.68.1-cp311-cp311-macosx_12_0_arm64.whl",
+        "sha256": "fb83f1043e53753503d303036065990ff48fe0ef901e897153f57b2aec12c38d",
+        "size": 2761789
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/cc/0c/7cfda35338753113a01e8ba5b9e7736c5c66e6af3e548b5cdb16ffb75f6a/numba-0.68.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+        "sha256": "58fe7a3810261cf13797d8aa94c018cfe91e1e8adf634df60eb60ef834f9367b",
+        "size": 3836514
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/51/37/400db9f0bb967a04ba8bcf4134f4ae985f439bd1018d627ce457f9ca01bd/numba-0.68.1-cp311-cp311-win_amd64.whl",
+        "sha256": "e5a2d544d8a2da45f9cc5856ed794c31f133ada51ef7a734a9b7cd4596e1887f",
+        "size": 2832899
+      }
+    ],
+    "groups": []
+  },
+  "orjson": {
+    "project": "orjson",
+    "version": "3.13.0",
+    "wheels": [
+      {
+        "url": "https://files.pythonhosted.org/packages/ce/a3/0be3b115907fea61ed340639fb0e1562cd18969bad5b3f486f808197aaff/orjson-3.13.0-cp311-cp311-macosx_10_15_x86_64.macosx_11_0_arm64.macosx_10_15_universal2.whl",
+        "sha256": "948bad47f2e2e43527f14248364a0e5dee26dd3184691010ec4a1ebeb0fd6771",
+        "size": 223146
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/9e/f7/665935edb16163f8b764182e29a30cf056947a66893ed032191e5f01eb3d/orjson-3.13.0-cp311-cp311-macosx_15_0_arm64.whl",
+        "sha256": "1807c2fa49d393c7ee95fd1ef1b39cbb24aa3ccd81f30b84503ba59407666960",
+        "size": 123546
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/cd/cc/c0874f13819ae346d69ca00d074d464710b494abd4442bdebf75ac404a98/orjson-3.13.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "sha256": "89bcf2d4bc6c9a7e1763c8cf534f38712e66b76a0fefda7fb7785462f0d635e4",
+        "size": 130518
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/af/cf/be64b99ff75f7983488390d4ef5df72115119770eed295691c0a715d492a/orjson-3.13.0-cp311-cp311-win_amd64.whl",
+        "sha256": "a0377d6962fa431c93ecd78fdea771bb62ec545b24ee0c5d4e32acf2260af259",
+        "size": 121287
+      }
+    ],
+    "groups": []
+  },
+  "charset-normalizer": {
+    "project": "charset-normalizer",
+    "version": "3.5.3",
+    "wheels": [
+      {
+        "url": "https://files.pythonhosted.org/packages/98/ff/6b85c4ee2809f4dbfcee89d128f64d2e5141f2d4c3191cb00048bb93b150/charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+        "sha256": "2a6f937e0b70133d1f826d0a253331b6fe1a4c874808cc12e16f2fb8177042f4",
+        "size": 263382
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/50/92/529dd4a3af41874d0cac3c495ec9622c1457cbe7b8276fa8b767235ab8d2/charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl",
+        "sha256": "cd5422fd4f8a7859846c9289e310dd95c0d1890c31819667942753e510f88f69",
+        "size": 212879
+      }
+    ],
+    "groups": []
+  }
+}
