@@ -13,6 +13,12 @@ These are small selections from six releases. The [manifest](../examples/release
 
 The OpenShell case explains why WheelScope never takes a majority vote. The two Linux artifacts agree with each other, yet both lack files. For scrapy-rss, `py33` declares `scrapy<1.5.0`, `pyopenssl<17.3.0` and `cryptography<2.0`, while `py38` declares `scrapy>=1.3.1`. The report normalizes trailing zeros. The difference matters to dependency selection even when paths match.
 
+## When only two Windows builds differ
+
+We also checked [all 24 Numba 0.66.0 wheels](../examples/numba-matrix.md) listed by [PyPI for that release](https://pypi.org/pypi/numba/0.66.0/json). Only the Windows x64 builds for CPython 3.10 and 3.11 omitted the 13 stubs. The other four Windows builds contained them. A single blanket exception for Windows would be too broad.
+
+The full report is a separate snapshot. To reproduce it, place all 24 wheels for this version in a fresh directory and run `python3 wheelscope.pyz directory/ -f markdown`. The smaller replay below needs only three wheels.
+
 ## Repeat the Numba comparison
 
 From a checkout of this repository, place [wheelscope.pyz](https://github.com/checkmate94758/wheelscope/releases/download/v0.1.0/wheelscope.pyz) in the repository root. Use a fresh directory for samples. This example downloads about 9.3 MB from PyPI’s file host.

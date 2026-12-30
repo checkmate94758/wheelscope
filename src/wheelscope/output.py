@@ -96,9 +96,15 @@ def highlight(report: Report) -> str:
     if len(ids) == 1:
         target = f"W{ids[0]} ({short_tag(report.wheels[ids[0] - 1])})"
     else:
-        target = f"{len(ids)} of {len(report.wheels)} wheels ({refs(ids)})"
-        if len(target) > 100:
-            target = f"{len(ids)} of {len(report.wheels)} wheels"
+        target = f"{len(ids)} of {len(report.wheels)} wheels"
+        labels = [short_tag(report.wheels[i - 1]) for i in ids] if len(ids) <= 3 else []
+        detail = refs(ids)
+        if labels and len(set(labels)) == len(ids):
+            builds = ", ".join(f"W{i} {tag}" for i, tag in zip(ids, labels, strict=True))
+            if len(builds) <= 120:
+                detail = builds
+        if len(detail) <= 120:
+            target += f" ({detail})"
     return f"{subject} missing from {target}."
 
 
@@ -146,9 +152,14 @@ def render_text(report: Report, *, markdown: bool = False, check: bool = False) 
     subheading = "### " if markdown else ""
     label = " · Synthetic demo" if report.demo else ""
     title = f"WheelScope · {report.project} {report.version} · {len(report.wheels)} wheels"
-    lines = [f"{heading}{title}{label}", "", overview(report)]
+    status = overview(report)
+    lines = [f"{heading}{title}{label}", "", f"**{status}**" if markdown else status]
     if tip := highlight(report):
+        if markdown:
+            lines.append("")
         lines.append(_escape(tip) if markdown else tip)
+    if markdown:
+        lines.append("")
     lines.append(scope(report))
     if not check and report.needs_review:
         lines.append("Report only. Use --check to exit 1 when review is needed.")
@@ -193,7 +204,7 @@ def render_text(report: Report, *, markdown: bool = False, check: bool = False) 
     result = "\n".join(lines)
     if markdown and len(result.encode()) > _MAX_MARKDOWN:
         result = "\n".join(
-            (*lines[:4], "", "Report too large for a summary. Use JSON or HTML for details.")
+            (*lines[:3], "", "Report too large for a summary. Use JSON or HTML for details.")
         )
     return result.replace("##[", "# #[")
 

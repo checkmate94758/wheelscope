@@ -1,7 +1,9 @@
 ## WheelScope · atlas-demo 1.4.0 · 3 wheels · Synthetic demo
 
-3 items to review
+**3 items to review**
+
 2 type stubs and 1 entry point missing from W3 (py3-none-win&#95;amd64).
+
 Checked 6 paths and 3 declarations across the supplied wheels.
 Report only. Use --check to exit 1 when review is needed.
 

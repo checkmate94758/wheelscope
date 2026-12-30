@@ -1,7 +1,9 @@
 ## WheelScope · numba 0.66.0 · 3 wheels
 
-13 items to review
+**13 items to review**
+
 13 type stubs missing from W3 (cp311-cp311-win&#95;amd64).
+
 Checked 750 paths and 3 declarations across the supplied wheels.
 Report only. Use --check to exit 1 when review is needed.
 

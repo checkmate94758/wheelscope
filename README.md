@@ -28,7 +28,7 @@ Open `report.html` in a browser. Here is a [reproducible comparison](docs/eviden
 
 ![Numba 0.66.0 report showing 13 type stubs on macOS and Linux and zero on Windows](docs/numba.jpg)
 
-[Read the text report](examples/numba.md) · [Repeat the comparison](docs/evidence.md#repeat-the-numba-comparison) · [中文快速入门](docs/zh-CN.md)
+[See all 24 builds](docs/evidence.md#when-only-two-windows-builds-differ) · [Repeat the comparison](docs/evidence.md#repeat-the-numba-comparison) · [中文快速入门](docs/zh-CN.md)
 
 ## Catch a missing build
 

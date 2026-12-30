@@ -152,6 +152,21 @@ class OutputTests(unittest.TestCase):
         self.assertIn("128 items to review", fallback)
         self.assertIn("Report too large", fallback)
 
+    def test_specific_tags_are_visible_before_a_long_inventory(self) -> None:
+        group = replace(self.report.groups[0], missing_from=(1, 3), present_in=(2,))
+        report = replace(self.report, groups=(group,))
+        for output in (
+            render_text(report),
+            render_text(report, markdown=True),
+            render_html(report),
+        ):
+            heading = (
+                html.unescape(output).split("Compared wheels")[0].split("Wheel inventory")[0]
+            )
+            self.assertIn(
+                "2 of 3 wheels (W1 py3-none-macosx_11_0_arm64, W3 py3-none-win_amd64)", heading
+            )
+
     def test_summarize_many_targets_and_groups_without_losing_identity(self) -> None:
         self.assertEqual(refs([1, 3, 4, 5, 6, 8, 9]), "W1, W3–W6, W8, W9")
         wheels = tuple(replace(self.report.wheels[0], id=i) for i in range(1, 21))
