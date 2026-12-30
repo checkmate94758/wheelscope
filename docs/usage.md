@@ -123,6 +123,8 @@ One exception covers one item. All listed tags must exist. They must identify ex
 
 If a Windows script ends in `.exe` and its Unix counterpart has no suffix, check that each target actually ships its intended command. [The Ruff example](evidence.md#reviewing-a-windows-executable) shows how to approve these two paths and keep detecting a missing command.
 
+If all checked items match but `--check` exits 1, look for missing tags and stale exceptions. [Replay two psutil releases](evidence.md#why-does-the-check-fail-when-the-wheels-match) to see how to retire obsolete exceptions while keeping required platforms.
+
 ## GitHub Actions
 
 Insert the check between [collecting cibuildwheel artifacts](https://cibuildwheel.pypa.io/en/stable/deliver-to-pypi/) and publishing. This example assumes each build uploaded an artifact named `wheels-*` with unique wheel filenames at its root. Avoid merging colliding names, as an earlier file could be overwritten before the comparison.

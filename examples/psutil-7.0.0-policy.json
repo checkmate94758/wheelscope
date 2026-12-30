@@ -1,0 +1,97 @@
+{
+  "project": "psutil",
+  "require_tags": [
+    "cp36-abi3-macosx_11_0_arm64",
+    "cp36-abi3-manylinux2010_x86_64",
+    "cp36-abi3-manylinux2014_x86_64",
+    "cp36-abi3-manylinux_2_12_x86_64",
+    "cp36-abi3-manylinux_2_17_x86_64",
+    "cp37-abi3-win_amd64"
+  ],
+  "allow": [
+    {
+      "kind": "requires-dist",
+      "item": "pdbpp; extra == \"dev\"",
+      "missing_on": [
+        "cp36-abi3-macosx_11_0_arm64",
+        "cp36-abi3-manylinux2010_x86_64",
+        "cp36-abi3-manylinux2014_x86_64",
+        "cp36-abi3-manylinux_2_12_x86_64",
+        "cp36-abi3-manylinux_2_17_x86_64"
+      ],
+      "reason": "In the 7.0.0 sample, only the Windows build declares pdbpp in the dev extra."
+    },
+    {
+      "kind": "requires-dist",
+      "item": "pyreadline; extra == \"dev\"",
+      "missing_on": [
+        "cp36-abi3-macosx_11_0_arm64",
+        "cp36-abi3-manylinux2010_x86_64",
+        "cp36-abi3-manylinux2014_x86_64",
+        "cp36-abi3-manylinux_2_12_x86_64",
+        "cp36-abi3-manylinux_2_17_x86_64"
+      ],
+      "reason": "In the 7.0.0 sample, only the Windows build declares pyreadline in the dev extra."
+    },
+    {
+      "kind": "requires-dist",
+      "item": "pywin32; extra == \"dev\"",
+      "missing_on": [
+        "cp36-abi3-macosx_11_0_arm64",
+        "cp36-abi3-manylinux2010_x86_64",
+        "cp36-abi3-manylinux2014_x86_64",
+        "cp36-abi3-manylinux_2_12_x86_64",
+        "cp36-abi3-manylinux_2_17_x86_64"
+      ],
+      "reason": "In the 7.0.0 sample, only the Windows build declares pywin32 in the dev extra."
+    },
+    {
+      "kind": "requires-dist",
+      "item": "wmi; extra == \"dev\"",
+      "missing_on": [
+        "cp36-abi3-macosx_11_0_arm64",
+        "cp36-abi3-manylinux2010_x86_64",
+        "cp36-abi3-manylinux2014_x86_64",
+        "cp36-abi3-manylinux_2_12_x86_64",
+        "cp36-abi3-manylinux_2_17_x86_64"
+      ],
+      "reason": "In the 7.0.0 sample, only the Windows build declares wmi in the dev extra."
+    },
+    {
+      "kind": "requires-dist",
+      "item": "pywin32; extra == \"test\"",
+      "missing_on": [
+        "cp36-abi3-macosx_11_0_arm64",
+        "cp36-abi3-manylinux2010_x86_64",
+        "cp36-abi3-manylinux2014_x86_64",
+        "cp36-abi3-manylinux_2_12_x86_64",
+        "cp36-abi3-manylinux_2_17_x86_64"
+      ],
+      "reason": "In the 7.0.0 sample, only the Windows build declares pywin32 in the test extra."
+    },
+    {
+      "kind": "requires-dist",
+      "item": "wheel; extra == \"test\"",
+      "missing_on": [
+        "cp36-abi3-macosx_11_0_arm64",
+        "cp36-abi3-manylinux2010_x86_64",
+        "cp36-abi3-manylinux2014_x86_64",
+        "cp36-abi3-manylinux_2_12_x86_64",
+        "cp36-abi3-manylinux_2_17_x86_64"
+      ],
+      "reason": "In the 7.0.0 sample, only the Windows build declares wheel in the test extra."
+    },
+    {
+      "kind": "requires-dist",
+      "item": "wmi; extra == \"test\"",
+      "missing_on": [
+        "cp36-abi3-macosx_11_0_arm64",
+        "cp36-abi3-manylinux2010_x86_64",
+        "cp36-abi3-manylinux2014_x86_64",
+        "cp36-abi3-manylinux_2_12_x86_64",
+        "cp36-abi3-manylinux_2_17_x86_64"
+      ],
+      "reason": "In the 7.0.0 sample, only the Windows build declares wmi in the test extra."
+    }
+  ]
+}

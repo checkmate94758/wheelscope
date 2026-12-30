@@ -1,6 +1,6 @@
 # Replaying published Python wheels
 
-These are small selections from seven releases. The [manifest](../examples/releases.json) lists all 20 artifact URLs, byte sizes, SHA-256 digests and expected findings. The examples show what WheelScope detects. They imply neither current defects nor endorsement or adoption by the projects.
+These are small selections from nine releases. The [manifest](../examples/releases.json) lists all 26 artifact URLs, byte sizes, SHA-256 digests and expected findings. The examples show what WheelScope detects. They imply neither current defects nor endorsement or adoption by the projects.
 
 | Published release | Sample | Result |
 | --- | --- | --- |
@@ -11,6 +11,8 @@ These are small selections from seven releases. The [manifest](../examples/relea
 | [orjson 3.13.0](https://pypi.org/project/orjson/3.13.0/#files) | Four CPython 3.11 wheels across macOS, Linux and Windows | No differences in the checked items |
 | [charset-normalizer 3.5.3](https://pypi.org/project/charset-normalizer/3.5.3/#files) | CPython 3.11, Linux and Windows x86-64 | No differences in the checked items |
 | [Ruff 0.11.13](https://pypi.org/project/ruff/0.11.13/#files) | Python 3, macOS arm64, Linux x86-64, Windows x64 | The Windows script has an `.exe` suffix. [Example policy](../examples/ruff-policy.json) |
+| [psutil 7.0.0](https://pypi.org/project/psutil/7.0.0/#files) | abi3, macOS arm64, Linux x86-64, Windows x64 | Seven optional dependency declarations appear only in the Windows sample. |
+| [psutil 7.1.0](https://pypi.org/project/psutil/7.1.0/#files) | Same three targets | All checked items match. [The old policy needs review](#why-does-the-check-fail-when-the-wheels-match). |
 
 The OpenShell case explains why WheelScope never takes a majority vote. The two Linux artifacts agree with each other, yet both lack files. For scrapy-rss, `py33` declares `scrapy<1.5.0`, `pyopenssl<17.3.0` and `cryptography<2.0`, while `py38` declares `scrapy>=1.3.1`. The report normalizes trailing zeros. The difference matters to dependency selection even when paths match.
 
@@ -67,6 +69,33 @@ Without the policy there are two items to review. With it, both paths remain vis
 
 The Linux wheel lists two manylinux aliases on one `Tag` line. The [same header style](https://pypi.org/project/pydantic-core/2.33.2/#files) occurs in the CPython 3.12 manylinux x86-64 build of pydantic-core 2.33.2. WheelScope 0.1.0 rejected these examples. Starting in 0.1.1 the [expanded tags](usage.md#set-release-requirements) match their filenames.
 
+## Why does the check fail when the wheels match?
+
+An old exception can outlive the difference it allowed. In psutil 7.0.0, the Windows wheel has four extra declarations for `dev` and three for `test`. Our [example policy](../examples/psutil-7.0.0-policy.json) accepts those exact differences and requires all three targets. It is a teaching example, independent of psutil's own release process.
+
+In 7.1.0 the three wheels share the same declarations. For example, each now declares `pyreadline` for the `dev` extra with an `os_name == "nt"` condition. Other declarations changed too, and `pdbpp` is gone. Identical declarations can still lead to different installations.
+
+From the current repository root with `wheelscope.pyz` alongside the README, fetch the six pinned samples (1.55 MB). The replay checks each version separately, without a policy.
+
+```sh
+python3 scripts/replay.py samples --case psutil-7.0.0 --download --app wheelscope.pyz
+python3 scripts/replay.py samples --case psutil-7.1.0 --download --app wheelscope.pyz
+```
+
+Apply the same policy to both releases. Run these commands separately in a shell that stops on errors.
+
+```sh
+python3 wheelscope.pyz samples/psutil-7.0.0 --policy examples/psutil-7.0.0-policy.json --check
+python3 wheelscope.pyz samples/psutil-7.1.0 --policy examples/psutil-7.0.0-policy.json --check
+```
+
+| Input | Without a policy, with `--check` | With the 7.0.0 policy and `--check` |
+| --- | --- | --- |
+| 7.0.0 | Exit 1 · seven differences | Exit 0 · seven allowed |
+| 7.1.0 | Exit 0 · no differences | Exit 1 · seven stale exceptions |
+
+For 7.1.0, review the metadata first. Then save a copy of the policy as `reviewed.json`, replace the `allow` array with `[]` and keep `project` and `require_tags`. Run `python3 wheelscope.pyz samples/psutil-7.1.0 --policy reviewed.json --check`. It should exit 0. If a platform goes missing or an old difference returns, the revised policy will flag it.
+
 ## Repeat the Numba comparison
 
 From a checkout of this repository, place [wheelscope.pyz](https://github.com/checkmate94758/wheelscope/releases/download/v0.1.1/wheelscope.pyz) in the repository root. Use a fresh directory for samples. This example downloads about 9.3 MB from PyPI’s file host.
@@ -85,6 +114,6 @@ python3 scripts/replay.py samples --download --app wheelscope.pyz
 python3 scripts/replay.py samples --app wheelscope.pyz
 ```
 
-The first command fetches missing samples only. All seven together total 108,584,256 bytes. For a small first check, select `--case scrapy-rss-0.1.9` to fetch just 26,901 bytes. The second command is offline. You may also omit `--app` to run the local source tree with its dependency installed.
+The first command fetches missing samples only. All nine together total 110,132,472 bytes. For a small first check, select `--case scrapy-rss-0.1.9` to fetch just 26,901 bytes. The second command is offline. You may also omit `--app` to run the local source tree with its dependency installed.
 
-The replay checks the size and digest of every artifact, rejects unexpected wheels in each case directory and runs the real CLI. It does not install the samples. A `PASS` means the wheel identities, differences, affected wheels and exit status agree with the manifest. For the first three cases and Ruff this includes a `--check` exit of `1`. A missing or changed upstream file requires review. A clean report says nothing about unchecked files, runtime compatibility or unexamined platforms.
+The replay checks the size and digest of every artifact, rejects unexpected wheels in each case directory and runs the real CLI. It does not install the samples. A `PASS` means the wheel identities, differences, affected wheels and exit status agree with the manifest. For samples with expected differences this includes a `--check` exit of `1`. A missing or changed upstream file requires review. A clean report says nothing about unchecked files, runtime compatibility or unexamined platforms.

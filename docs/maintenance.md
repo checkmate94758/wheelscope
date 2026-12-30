@@ -2,7 +2,7 @@
 
 ## Current scope
 
-Version 0.1.1 compares two or more wheels of one release. The reference fixtures are [seven published releases](evidence.md) and a locally generated three-platform demo. [CI](https://github.com/checkmate94758/wheelscope/actions) checks installation, the command, standalone application and composite action. The [extension filename check](evidence.md#checking-a-compiled-extension) uses two additional PyArrow releases for manual verification. The historical replay is separate so normal CI does not repeatedly download third-party packages.
+Version 0.1.1 compares two or more wheels of one release. The current source tree has [nine published release examples](evidence.md) and a locally generated three-platform demo. [CI](https://github.com/checkmate94758/wheelscope/actions) checks installation, the command, standalone application and composite action. The [extension filename check](evidence.md#checking-a-compiled-extension) uses two additional PyArrow releases for manual verification. The historical replay is separate so normal CI does not repeatedly download third-party packages.
 
 ## Open questions
 
@@ -16,7 +16,7 @@ Version 0.1.1 compares two or more wheels of one release. The reference fixtures
 
 1. Review the diff and update the version in `pyproject.toml` and `src/wheelscope/__init__.py`, example links, the changelog and this page. Confirm that source and dependency license files are present. Recheck upstream digests when changing the dependency pin.
 2. From a clean checkout run the [development checks](../CONTRIBUTING.md). Build into a fresh output directory. This invokes pip to obtain build tools and the exact hash-pinned packaging wheel.
-3. Install the built wheel in a fresh environment outside the source checkout. Test the demo, an intentional `--check` failure, malformed input, the example policy and all seven replay cases with the app. When changing extension recognition, check the two PyArrow examples separately. Inspect the Markdown and HTML reports, including a narrow viewport.
+3. Install the built wheel in a fresh environment outside the source checkout. Test the demo, an intentional `--check` failure, malformed input, the example policy and all replay cases with the app. When changing exception handling, run the [psutil policy comparison](evidence.md#why-does-the-check-fail-when-the-wheels-match). When changing extension recognition, check the two PyArrow examples separately. Inspect the Markdown and HTML reports, including a narrow viewport.
 4. Confirm the tested commit passed CI on each target. Inspect the release files for unexpected entries, paths and private data. Tag that exact commit. Attach the wheel, application and checksum file. Verify the public tag and asset digests. Keep release tags immutable.
 
 ```sh
