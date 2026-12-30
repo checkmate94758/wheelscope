@@ -6,6 +6,7 @@ import argparse
 import os
 import sys
 from collections.abc import Sequence
+from contextlib import suppress
 from pathlib import Path
 from typing import NoReturn
 
@@ -141,18 +142,22 @@ def main(argv: Sequence[str] | None = None) -> int:
             output = render_html(report)
         else:
             output = render_text(report, markdown=args.format == "markdown", check=args.check)
-        if hasattr(sys.stdout, "reconfigure"):
-            sys.stdout.reconfigure(encoding="utf-8")
-        print(output, flush=True)
     except ValueError as exc:
         parser.invalid(str(exc))
     except RecursionError:
         parser.invalid("input nesting is too deep")
-    except BrokenPipeError:
-        # Prevent the interpreter from flushing the broken stream again on exit.
-        with open(os.devnull, "w") as sink:
-            os.dup2(sink.fileno(), sys.stdout.fileno())
-        return 2
     except OSError:
-        parser.invalid("could not read input or write the report")
+        parser.invalid("could not read input or prepare the report")
+
+    try:
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8")
+        print(output, flush=True)
+    except (OSError, ValueError):
+        # Windows may raise EINVAL where POSIX raises BrokenPipeError. Avoid
+        # retrying a failed flush at shutdown, which changes the exit code to 120.
+        with suppress(OSError, ValueError), open(os.devnull, "wb") as sink:
+            os.dup2(sink.fileno(), sys.stdout.fileno())
+        print("wheelscope: error: could not write the report", file=sys.stderr)
+        return 2
     return int(args.check and report.needs_review)

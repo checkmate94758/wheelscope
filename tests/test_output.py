@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import html
 import io
 import json
@@ -43,6 +44,23 @@ class Tags(HTMLParser):
 class OutputTests(unittest.TestCase):
     def setUp(self) -> None:
         self.report = run_demo(Policy())
+
+    def test_windows_pipe_error_does_not_retry_or_expose_paths(self) -> None:
+        class ClosedReader(io.StringIO):
+            def flush(self) -> None:
+                raise OSError(errno.EINVAL, "local-only-value")
+
+            def fileno(self) -> int:
+                return 1
+
+        err = io.StringIO()
+        with patch("wheelscope.cli.os.dup2") as redirect:
+            with redirect_stdout(ClosedReader()), redirect_stderr(err):
+                self.assertEqual(main(["--demo", "--check"]), 2)
+            redirect.assert_called_once()
+            self.assertEqual(redirect.call_args.args[1], 1)
+        self.assertNotIn("local-only-value", err.getvalue())
+        self.assertIn("could not write the report", err.getvalue())
 
     def test_demo_and_documented_policy_exercise_the_real_command(self) -> None:
         output = io.StringIO()
