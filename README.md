@@ -13,7 +13,11 @@ python3 wheelscope.pyz --demo
 python3 wheelscope.pyz --demo -f html > demo.html
 ```
 
-On Windows use `py` in place of `python3`. The demo builds three tiny wheels locally. Open `demo.html` or [read the report](examples/report.md) to see two type stubs and a command missing from the Windows build.
+On Windows use `py` in place of `python3`. Already using uv? The [release notes](https://github.com/checkmate94758/wheelscope/releases/tag/v0.1.1) include a one-line `uvx` command.
+
+The demo builds three tiny wheels locally. Open `demo.html` or [read the report](examples/report.md) to see two type stubs and a command missing from the Windows build.
+
+[Report a missed file, unexpected difference or setup problem](https://github.com/checkmate94758/wheelscope/issues/new?template=report.md). A public PyPI filename or a small example helps. Keep private packages and reports off GitHub.
 
 ## Check your release
 
