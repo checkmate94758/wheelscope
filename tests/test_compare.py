@@ -5,6 +5,7 @@ from __future__ import annotations
 import itertools
 import json
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -180,6 +181,30 @@ class PolicyTests(unittest.TestCase):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "policy.json"
+
+    def test_example_script_policy_detects_disappearing_commands(self) -> None:
+        policy = load_policy(Path(__file__).resolve().parents[1] / "examples/ruff-policy.json")
+
+        def sample(tag: str, *scripts: str) -> Wheel:
+            return replace(
+                wheel(tag, "ruff/__init__.py", project="ruff"),
+                facts=frozenset(("script", name) for name in scripts),
+            )
+
+        linux = B + ".manylinux2014_x86_64"
+        mac, lin, win = sample(A, "ruff"), sample(linux, "ruff"), sample(C, "ruff.exe")
+        checked = evaluate([mac, lin, win], policy)
+        self.assertEqual(checked.allowed, 2)
+        self.assertFalse(checked.needs_review)
+        for changed in (
+            [mac, lin],
+            [mac, lin, sample(C)],
+            [mac, sample(linux), win],
+            [mac, lin, sample(C, "ruff", "ruff.exe")],
+            [sample(A), sample(linux), sample(C)],
+        ):
+            with self.subTest(changed=changed):
+                self.assertTrue(evaluate(changed, policy).needs_review)
 
     def test_policy_merges_without_weakening_cli_checks(self) -> None:
         self.path.write_bytes(

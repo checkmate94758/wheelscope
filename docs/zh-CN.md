@@ -4,7 +4,7 @@
 
 ## 先跑一个例子
 
-下载 [wheelscope.pyz](https://github.com/checkmate94758/wheelscope/releases/download/v0.1.0/wheelscope.pyz)，在下载目录打开终端。需要 Python 3.10 或更新版本。这个文件已包含所需依赖，下载后可离线使用。
+下载 [wheelscope.pyz](https://github.com/checkmate94758/wheelscope/releases/download/v0.1.1/wheelscope.pyz)，在下载目录打开终端。需要 Python 3.10 或更新版本。这个文件已包含所需依赖，下载后可离线使用。
 
 ```sh
 python3 wheelscope.pyz --demo
@@ -35,5 +35,7 @@ python3 wheelscope.pyz dist/ --check --require-extension my_package/_core
 ```
 
 默认只报告发现。加 `--check` 后需要复核时返回 1，输入无效或未能完成检查时始终返回 2。返回 0 仅说明本次检查在选定范围内完成并满足退出条件。还需要在目标机器上实际安装测试。
+
+例如同一条命令在 Windows 上叫 `ruff.exe`，在 Linux 和 macOS 上叫 `ruff`。检查时会列出这两种名字。核实它们符合你的发布计划后，可以按[真实案例](evidence.md#reviewing-a-windows-executable)为特定平台设置例外。如果下一次整个命令不见了，检查仍会提醒。
 
 报告包含文件名、依赖声明与例外原因，公开前请检查。GitHub Action 会把报告写进任务摘要。详见[使用说明](usage.md)和[英文首页](../README.md)。

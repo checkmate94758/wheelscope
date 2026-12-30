@@ -22,6 +22,10 @@ _META = b"Metadata-Version: 2.4\nName: Demo-Lib\nVersion: 1.0\nRequires-Python: 
 _WHEEL = b"Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n"
 
 
+def _with_tags(*tags: str) -> bytes:
+    return _WHEEL.replace(b"py3-none-any", "\nTag: ".join(tags).encode("ascii"))
+
+
 def _headers(archive: ZipFile) -> None:
     archive.writestr(f"{_INFO}/METADATA", _META)
     archive.writestr(f"{_INFO}/WHEEL", _WHEEL)
@@ -122,6 +126,61 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(result.project, "demo-lib")
         self.make(wheel=document.replace(b"2a", b"2b"))
         self.reject("build")
+
+    def test_compressed_linux_aliases_in_one_wheel_header(self) -> None:
+        old, new = "manylinux2014_x86_64", "manylinux_2_17_x86_64"
+        self.path = self.path.with_name(f"demo_lib-1.0-cp311-cp311-{old}.{new}.whl")
+        for tag in (f"cp311-cp311-{old}.{new}", f"CP311-CP311-{new}.{old}"):
+            with self.subTest(tag=tag):
+                wheel = read_wheel(self.make(wheel=_with_tags(tag)))
+                self.assertEqual(wheel.tags, (f"cp311-cp311-{old}", f"cp311-cp311-{new}"))
+
+    def test_mixed_headers_cover_exact_interpreter_abi_and_platform_combinations(self) -> None:
+        self.path = self.path.with_name("demo_lib-1.0-cp311.cp312-abi3.none-linux.win32.whl")
+        headers = (
+            "cp312.cp311-abi3-win32.linux",
+            "cp312-none-linux",
+            "cp311-none-linux.win32",
+            "cp312-none-win32",
+        )
+        expected = tuple(
+            f"{python}-{abi}-{platform}"
+            for python in ("cp311", "cp312")
+            for abi in ("abi3", "none")
+            for platform in ("linux", "win32")
+        )
+        self.assertEqual(read_wheel(self.make(wheel=_with_tags(*headers))).tags, expected)
+        # Every individual interpreter, ABI and platform is still represented
+        # after dropping one combination. Comparing the three axes would miss it.
+        for bad in (headers[:-1], (*headers, "cp311-abi3-macosx_11_0_arm64")):
+            with self.subTest(headers=bad):
+                self.make(wheel=_with_tags(*bad))
+                self.reject("tags")
+
+    def test_invalid_compressed_tags_are_not_silently_ignored(self) -> None:
+        for tag in (
+            "py3..py3-none-any",
+            "py3-.none-any",
+            "py3-none-any.",
+            "py3-none",
+            "py3-none-any-never-print",
+        ):
+            with self.subTest(tag=tag):
+                self.make(wheel=_with_tags("py3-none-any", tag))
+                self.reject("tags")
+
+    def test_tag_budget_counts_products_across_headers_before_deduplication(self) -> None:
+        # All spellings expand to the same single tag as the filename.
+        def repeated(size: int) -> str:
+            return "-".join(".".join([part] * size) for part in ("py3", "none", "any"))
+
+        half = repeated(8)  # 8 × 8 × 8 = 512
+        wheel = read_wheel(self.make(wheel=_with_tags(half, half)))
+        self.assertEqual(wheel.tags, ("py3-none-any",))
+        for values in ((repeated(11),), (half, half, "py3-none-any")):
+            with self.subTest(headers=len(values)):
+                self.make(wheel=_with_tags(*values))
+                self.reject("tags")
 
     def test_no_extraction_or_payload_checksum_read(self) -> None:
         path = self.make(extra=[("pkg/a.py", b"raise SystemExit('payload')")])

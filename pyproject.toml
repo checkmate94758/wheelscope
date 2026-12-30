@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wheelscope"
-version = "0.1.0"
+version = "0.1.1"
 description = "Find missing modules, stubs, entry points and dependency differences across Python wheels of one release."
 requires-python = ">=3.10"
 readme = "README.md"

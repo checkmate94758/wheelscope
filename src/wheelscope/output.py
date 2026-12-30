@@ -28,7 +28,7 @@ ADVICE = {
     "module": "Check generated sources and package discovery in each build job.",
     "stub": "Check that the build backend includes .pyi files on every target.",
     "typed-marker": "Check package data rules for the py.typed marker.",
-    "script": "Check the scripts installed from the wheel’s .data/scripts directory.",
+    "script": "Check .data/scripts paths. Windows commands may have an extra .exe suffix.",
     "entry-point": "Compare the scripts and plugins declared by each build.",
     "requires-dist": "Check build-time conditions. Use environment markers for conditional dependencies.",
     "requires-python": "Review the release’s Python range alongside the individual wheel tags.",

@@ -199,5 +199,47 @@
       }
     ],
     "groups": []
+  },
+  "ruff-0.11.13": {
+    "project": "ruff",
+    "version": "0.11.13",
+    "wheels": [
+      {
+        "url": "https://files.pythonhosted.org/packages/77/79/d8cec175856ff810a19825d09ce700265f905c643c69f45d2b737e4a470a/ruff-0.11.13-py3-none-macosx_11_0_arm64.whl",
+        "sha256": "53b15a9dfdce029c842e9a5aebc3855e9ab7771395979ff85b7c1dedb53ddc2b",
+        "size": 10436024
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/75/f0/782e7d681d660eda8c536962920c41309e6dd4ebcea9a2714ed5127d44bd/ruff-0.11.13-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "sha256": "4ffbc82d70424b275b089166310448051afdc6e914fdab90e08df66c43bb5ca9",
+        "size": 11555640
+      },
+      {
+        "url": "https://files.pythonhosted.org/packages/46/f4/7c27734ac2073aae8efb0119cae6931b6fb48017adf048fdf85c19337afc/ruff-0.11.13-py3-none-win_amd64.whl",
+        "sha256": "29c3189895a8a6a657b7af4e97d330c8a3afd2c9c8f46c81e2fc5a31866517e3",
+        "size": 11548669
+      }
+    ],
+    "groups": [
+      {
+        "kind": "script",
+        "missing_from": [
+          1,
+          2
+        ],
+        "items": [
+          "ruff.exe"
+        ]
+      },
+      {
+        "kind": "script",
+        "missing_from": [
+          3
+        ],
+        "items": [
+          "ruff"
+        ]
+      }
+    ]
   }
 }

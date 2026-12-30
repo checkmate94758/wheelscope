@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Read compressed compatibility tags in `WHEEL` headers, as found in Linux builds of pydantic-core 2.33.2 and Ruff 0.11.13. The full set of expanded combinations must still match the filename.
+- Add [a reproducible Ruff example](docs/evidence.md#reviewing-a-windows-executable) that checks a Windows executable and its Unix counterparts with precise exceptions.
+
 ## 0.1.0
 
 First public release.

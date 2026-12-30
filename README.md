@@ -6,7 +6,7 @@ A build can pass its tests and leave out a module, a type stub or a command. For
 
 ## Try it
 
-[Download wheelscope.pyz](https://github.com/checkmate94758/wheelscope/releases/download/v0.1.0/wheelscope.pyz) from the [release with checksums](https://github.com/checkmate94758/wheelscope/releases/tag/v0.1.0). Use Python 3.10 or newer. The file includes its dependency.
+[Download wheelscope.pyz](https://github.com/checkmate94758/wheelscope/releases/download/v0.1.1/wheelscope.pyz) from the [release with checksums](https://github.com/checkmate94758/wheelscope/releases/tag/v0.1.1). Use Python 3.10 or newer. The file includes its dependency.
 
 ```sh
 python3 wheelscope.pyz --demo
@@ -49,7 +49,7 @@ By default a completed comparison returns `0`. Add `--check` to return `1` when 
 Run this in the job that collects your wheels, after downloading them into one directory and before uploading to PyPI. The default is a report in the job summary.
 
 ```yaml
-- uses: checkmate94758/wheelscope@v0.1.0
+- uses: checkmate94758/wheelscope@v0.1.1
   with:
     path: dist
 ```

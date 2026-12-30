@@ -2,12 +2,12 @@
 
 ## Choose an installation
 
-With Python 3.10 or newer, [download wheelscope.pyz](https://github.com/checkmate94758/wheelscope/releases/download/v0.1.0/wheelscope.pyz) and run `python3 wheelscope.pyz --help`. For an isolated comparison, `python3 -I -S wheelscope.pyz --demo` skips user paths and site packages. On Windows use `py` in place of `python3`.
+With Python 3.10 or newer, [download wheelscope.pyz](https://github.com/checkmate94758/wheelscope/releases/download/v0.1.1/wheelscope.pyz) and run `python3 wheelscope.pyz --help`. For an isolated comparison, `python3 -I -S wheelscope.pyz --demo` skips user paths and site packages. On Windows use `py` in place of `python3`.
 
-For a permanent command, install the [wheel from the same release](https://github.com/checkmate94758/wheelscope/releases/tag/v0.1.0) in a virtual environment. This installs `packaging>=26.4` if needed.
+For a permanent command, install the [wheel from the same release](https://github.com/checkmate94758/wheelscope/releases/tag/v0.1.1) in a virtual environment. This installs `packaging>=26.4` if needed.
 
 ```sh
-python3 -m pip install ./wheelscope-0.1.0-py3-none-any.whl
+python3 -m pip install ./wheelscope-0.1.1-py3-none-any.whl
 wheelscope --version
 wheelscope --demo
 ```
@@ -64,6 +64,8 @@ wheelscope dist/ --check \
 
 Use each **exact expanded tag** in `python-abi-platform` form. A wheel tagged `py2.py3-none-any` supplies both `py2-none-any` and `py3-none-any`. WheelScope does not infer that a universal, `abi3` or newer platform wheel covers a different exact tag. Build your expected list from your release plan, independently of the files received.
 
+The [wheel specification](https://packaging.python.org/en/latest/specifications/binary-distribution-format/#file-contents) describes expanded `Tag` headers. For compatibility with existing builds, WheelScope also reads [compressed tags](https://packaging.python.org/en/latest/specifications/platform-compatibility-tags/#compressed-tag-sets) in these headers. It compares the full set of combinations with the filename. The limit of 1,024 expansions applies across all headers before deduplication.
+
 Use `/` in import-root paths, without globs, leading `./` or a wheel name. Required files must appear in every wheel. This covers a template or typing marker missing everywhere. A raw script, plugin or dependency omitted everywhere cannot be inferred by this comparison.
 
 ### Require an extension on every target
@@ -119,6 +121,8 @@ Expect exit `1` because the two missing Windows stubs still need review. To appr
 
 One exception covers one item. All listed tags must exist. They must identify exactly the affected wheels and include every tag on those wheels. An exception cannot hide an inconsistent rebuild that shares a tag with a wheel containing the item. Required files and extension names cannot be waived. Delete obsolete exceptions when a gap closes. If a gap grows or disappears, `--check` returns `1` until you review the policy. Keep the policy in trusted version control, separate from unreviewed artifacts.
 
+If a Windows script ends in `.exe` and its Unix counterpart has no suffix, check that each target actually ships its intended command. [The Ruff example](evidence.md#reviewing-a-windows-executable) shows how to approve these two paths and keep detecting a missing command.
+
 ## GitHub Actions
 
 Insert the check between [collecting cibuildwheel artifacts](https://cibuildwheel.pypa.io/en/stable/deliver-to-pypi/) and publishing. This example assumes each build uploaded an artifact named `wheels-*` with unique wheel filenames at its root. Avoid merging colliding names, as an earlier file could be overwritten before the comparison.
@@ -139,7 +143,7 @@ jobs:
           pattern: wheels-*
           path: dist
           merge-multiple: true
-      - uses: checkmate94758/wheelscope@v0.1.0
+      - uses: checkmate94758/wheelscope@v0.1.1
         with:
           path: dist
           check: 'true'

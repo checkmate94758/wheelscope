@@ -1,6 +1,6 @@
 # Replaying published Python wheels
 
-These are small selections from six releases. The [manifest](../examples/releases.json) lists all 17 artifact URLs, byte sizes, SHA-256 digests and expected findings. The examples show what WheelScope detects. They imply neither current defects nor endorsement or adoption by the projects.
+These are small selections from seven releases. The [manifest](../examples/releases.json) lists all 20 artifact URLs, byte sizes, SHA-256 digests and expected findings. The examples show what WheelScope detects. They imply neither current defects nor endorsement or adoption by the projects.
 
 | Published release | Sample | Result |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ These are small selections from six releases. The [manifest](../examples/release
 | [Numba 0.68.1](https://pypi.org/project/numba/0.68.1/#files) | CPython 3.11, same three platform families | No differences in the checked items |
 | [orjson 3.13.0](https://pypi.org/project/orjson/3.13.0/#files) | Four CPython 3.11 wheels across macOS, Linux and Windows | No differences in the checked items |
 | [charset-normalizer 3.5.3](https://pypi.org/project/charset-normalizer/3.5.3/#files) | CPython 3.11, Linux and Windows x86-64 | No differences in the checked items |
+| [Ruff 0.11.13](https://pypi.org/project/ruff/0.11.13/#files) | Python 3, macOS arm64, Linux x86-64, Windows x64 | The Windows script has an `.exe` suffix. [Example policy](../examples/ruff-policy.json) |
 
 The OpenShell case explains why WheelScope never takes a majority vote. The two Linux artifacts agree with each other, yet both lack files. For scrapy-rss, `py33` declares `scrapy<1.5.0`, `pyopenssl<17.3.0` and `cryptography<2.0`, while `py38` declares `scrapy>=1.3.1`. The report normalizes trailing zeros. The difference matters to dependency selection even when paths match.
 
@@ -50,9 +51,25 @@ python3 wheelscope.pyz 16.0.0/ --check --require-extension pyarrow/_orc
 
 The first command should exit 1 and the second should exit 0. Run them separately if your shell stops on a failed check.
 
+## Reviewing a Windows executable
+
+The three Ruff wheels in this example put a command in `.data/scripts/`. Windows has `ruff.exe`. Linux and macOS have `ruff`. WheelScope compares the exact paths, so both names appear in the report. It cannot tell whether the commands behave the same.
+
+From a checkout with `wheelscope.pyz` in the repository root, download the three pinned wheels (about 34 MB), then run the check with the [example policy](../examples/ruff-policy.json).
+
+```sh
+python3 scripts/replay.py samples --case ruff-0.11.13 --download --app wheelscope.pyz
+python3 wheelscope.pyz samples/ruff-0.11.13/
+python3 wheelscope.pyz samples/ruff-0.11.13/ --policy examples/ruff-policy.json --check
+```
+
+Without the policy there are two items to review. With it, both paths remain visible as allowed differences and the check exits 0. If the Windows command disappears entirely, its exception is now unused and the check fails. If the entire Windows wheel is missing, the required tag catches that too.
+
+The Linux wheel lists two manylinux aliases on one `Tag` line. The [same header style](https://pypi.org/project/pydantic-core/2.33.2/#files) occurs in the CPython 3.12 manylinux x86-64 build of pydantic-core 2.33.2. WheelScope 0.1.0 rejected these examples. Starting in 0.1.1 the [expanded tags](usage.md#set-release-requirements) match their filenames.
+
 ## Repeat the Numba comparison
 
-From a checkout of this repository, place [wheelscope.pyz](https://github.com/checkmate94758/wheelscope/releases/download/v0.1.0/wheelscope.pyz) in the repository root. Use a fresh directory for samples. This example downloads about 9.3 MB from PyPI’s file host.
+From a checkout of this repository, place [wheelscope.pyz](https://github.com/checkmate94758/wheelscope/releases/download/v0.1.1/wheelscope.pyz) in the repository root. Use a fresh directory for samples. This example downloads about 9.3 MB from PyPI’s file host.
 
 ```sh
 python3 scripts/replay.py samples --case numba-0.66.0 --download --app wheelscope.pyz
@@ -68,6 +85,6 @@ python3 scripts/replay.py samples --download --app wheelscope.pyz
 python3 scripts/replay.py samples --app wheelscope.pyz
 ```
 
-The first command fetches missing samples only. All six together total 75,043,923 bytes. For a small first check, select `--case scrapy-rss-0.1.9` to fetch just 26,901 bytes. The second command is offline. You may also omit `--app` to run the local source tree with its dependency installed.
+The first command fetches missing samples only. All seven together total 108,584,256 bytes. For a small first check, select `--case scrapy-rss-0.1.9` to fetch just 26,901 bytes. The second command is offline. You may also omit `--app` to run the local source tree with its dependency installed.
 
-The replay checks the size and digest of every artifact, rejects unexpected wheels in each case directory and runs the real CLI. It does not install the samples. A `PASS` means the wheel identities, differences, affected wheels and exit status agree with the manifest. For the first three cases this includes a `--check` exit of `1`. A missing or changed upstream file requires review. A clean report says nothing about unchecked files, runtime compatibility or unexamined platforms.
+The replay checks the size and digest of every artifact, rejects unexpected wheels in each case directory and runs the real CLI. It does not install the samples. A `PASS` means the wheel identities, differences, affected wheels and exit status agree with the manifest. For the first three cases and Ruff this includes a `--check` exit of `1`. A missing or changed upstream file requires review. A clean report says nothing about unchecked files, runtime compatibility or unexamined platforms.

@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import BinaryIO
 from zipfile import ZIP_DEFLATED, ZIP_STORED, BadZipFile, ZipFile, ZipInfo
 
+from packaging.tags import parse_tag
 from packaging.utils import canonicalize_name, parse_wheel_filename
 from packaging.version import Version
 
@@ -292,6 +293,25 @@ def _read(archive: ZipFile, root: str, field: str) -> bytes:
     return data
 
 
+def _declared_tags(values: list[str]) -> set[str]:
+    """Some builds put the compressed filename tags on a single WHEEL line."""
+    tags: set[str] = set()
+    remaining = _MAX_TAGS
+    for value in values:
+        parts = value.split("-", 3)
+        if len(parts) != 3 or len(value) > 512 or not value.isascii():
+            raise _Invalid("invalid tags in dist-info/WHEEL")
+        # Count the full product across all headers before expanding or deduplicating.
+        remaining -= prod(part.count(".") + 1 for part in parts)
+        if remaining < 0:
+            raise _Invalid("too many tags in dist-info/WHEEL")
+        try:
+            tags.update(map(str, parse_tag(value)))
+        except ValueError:
+            raise _Invalid("invalid tags in dist-info/WHEEL") from None
+    return tags
+
+
 def _check_wheel(raw: bytes, tags: tuple[str, ...], build: str | None) -> None:
     fields: dict[str, list[str]] = defaultdict(list)
     try:
@@ -311,7 +331,7 @@ def _check_wheel(raw: bytes, tags: tuple[str, ...], build: str | None) -> None:
         raise _Invalid("expected exactly one Wheel-Version 1.0 in dist-info/WHEEL")
     if [v.lower() for v in fields["root-is-purelib"]] not in (["true"], ["false"]):
         raise _Invalid("missing or invalid Root-Is-Purelib in dist-info/WHEEL")
-    if {tag.lower() for tag in fields["tag"]} != set(tags):
+    if _declared_tags(fields["tag"]) != set(tags):
         raise _Invalid("dist-info/WHEEL tags differ from filename")
     if fields["build"] and fields["build"] != [build]:
         raise _Invalid("dist-info/WHEEL build differs from filename")
