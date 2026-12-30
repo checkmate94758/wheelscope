@@ -21,6 +21,7 @@ NAMES = {
     "requires-python": ("Python constraint", "Python constraints"),
     "extra": ("extra", "extras"),
     "file": ("file", "files"),
+    "extension": ("extension name", "extension names"),
 }
 
 ADVICE = {
@@ -33,6 +34,7 @@ ADVICE = {
     "requires-python": "Review the release’s Python range alongside the individual wheel tags.",
     "extra": "Check optional dependency groups across the builds.",
     "file": "Check the installed path and package data configuration.",
+    "extension": "Check the native build and its filename suffix. Test the import on the target.",
 }
 
 # GitHub caps a step summary at 1 MiB. Leave room for surrounding steps.
@@ -139,11 +141,15 @@ def scope(report: Report) -> str:
     paths = sum(
         report.checked.get(k, 0) for k in ("module", "stub", "typed-marker", "script", "file")
     )
-    declarations = sum(report.checked.values()) - paths
-    return (
+    extensions = report.checked.get("extension", 0)
+    declarations = sum(report.checked.values()) - paths - extensions
+    result = (
         f"Checked {paths} path{'s' if paths != 1 else ''} and "
         f"{declarations} declaration{'s' if declarations != 1 else ''} across the supplied wheels."
     )
+    if extensions:
+        result += f" Required {quantity('extension', extensions)} by filename only."
+    return result
 
 
 def render_text(report: Report, *, markdown: bool = False, check: bool = False) -> str:

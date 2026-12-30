@@ -91,6 +91,7 @@ _COLUMNS = (
     ("requires-python", "Python ranges"),
     ("extra", "Extras"),
     ("file", "Other required files"),
+    ("extension", "Required extensions"),
 )
 
 
@@ -101,7 +102,8 @@ def _matrix(report: Report) -> str:
         if key in {"module", "stub", "typed-marker", "entry-point", "requires-dist"}
         or any(g.kind == key for g in report.groups)
         or (
-            key in {"file", "extra", "script"} and any(w.counts.get(key) for w in report.wheels)
+            key in {"file", "extra", "script", "extension"}
+            and any(w.counts.get(key) for w in report.wheels)
         )
     ]
     gaps = {
@@ -151,6 +153,8 @@ def _finding(group: Group, wheels: tuple[Inventory, ...], *, expand: bool) -> st
     category = "Declarations"
     if group.kind == "script":
         category = "Paths under .data/scripts"
+    elif group.kind == "extension":
+        category = "Required extension names"
     elif group.kind in {"module", "stub", "typed-marker", "file"}:
         category = "Installed paths"
     return f"""<article>
@@ -191,9 +195,11 @@ def render_html(report: Report) -> str:
         findings = f'<section id="findings"><h2>Differences</h2>{rows}</section>'
     policy_note = (
         f"Required files · {len(report.require_files)}. Required tags · {len(report.require_tags)}."
-        if report.require_files or report.require_tags
+        if report.require_files or report.require_tags or report.require_extensions
         else "No explicit files or tags required."
     )
+    if report.require_extensions:
+        policy_note += f" Required extensions · {len(report.require_extensions)}."
     tip = f'<p class="finding">{escape(highlight(report))}</p>' if report.differences else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">

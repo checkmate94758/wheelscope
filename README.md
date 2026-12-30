@@ -38,6 +38,8 @@ Comparing the files you received cannot reveal a build that never arrived. Decla
 python3 wheelscope.pyz dist/ --check --require-tag cp312-cp312-win_amd64 --require-file my_package/py.typed
 ```
 
+For a compiled CPython module, use its path without a platform suffix. For example, `python3 wheelscope.pyz dist/ --check --require-extension pyarrow/_orc` looks for a matching `.pyd` or `.so` filename in each wheel. [See a real Windows example](docs/evidence.md#checking-a-compiled-extension).
+
 Each option is repeatable. Tags match exact expanded wheel tags, not the compatibility of the current machine. A required file is checked even if it is missing everywhere.
 
 By default a completed comparison returns `0`. Add `--check` to return `1` when review is needed. Invalid or incomplete input returns `2` in either mode. [A small JSON policy](docs/usage.md#intentional-differences) can document specific exceptions. If an exception stops matching, it comes up for review again.
@@ -58,6 +60,6 @@ The action needs Python 3.10+, pip, Bash and access to PyPI for a pinned depende
 
 - Checks import paths ending in `.py` or `.pyi`, `py.typed`, raw script paths, entry points, dependencies, extras and Python constraints. Add exact package data paths with `--require-file`.
 - Reports differences even when most wheels omit an item. Platform differences can be intentional.
-- Skips file contents, native code, ABI compatibility and runtime behavior. Keep testing installed wheels on each target. Review reports for private filenames and metadata before sharing.
+- Checks extension filenames only when requested. Skips file contents, native code, ABI compatibility and runtime behavior. Keep testing installed wheels on each target. Review reports for private filenames and metadata before sharing.
 
 [CLI, policies and JSON](docs/usage.md) · [Public release examples](docs/evidence.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

@@ -38,12 +38,13 @@ The first wheel in filename order is W1. The numbers in a report refer only to i
 | --- | --- |
 | `module`, `stub`, `typed-marker` | Paths ending in `.py` or `.pyi` and files named `py.typed` |
 | `file` | Other exact paths requested via `--require-file` or `require_files` |
+| `extension` | A CPython extension stem explicitly requested with `--require-extension` or `require_extensions` |
 | `script` | The relative path under a wheel’s `.data/scripts/` |
 | `entry-point` | Group, case-sensitive name, object target and any legacy extras from `entry_points.txt` |
 | `requires-dist` | Each normalized dependency declaration, including extras, constraints and environment markers |
 | `requires-python`, `extra` | The declared Python constraint and individual provided extras |
 
-Import paths use the wheel root and the installed locations of `.data/purelib` and `.data/platlib`. Names are case sensitive. A wheel with only binaries and no comparable items needs an explicit file or tag requirement.
+Import paths use the wheel root and the installed locations of `.data/purelib` and `.data/platlib`. Names are case sensitive. A release containing only binaries and no comparable items needs an explicit file, extension or tag requirement.
 
 Dependency names and extras are normalized. Ordinary versions such as `>=4.7` and `>=4.7.0` compare equally. Precision is preserved in `~=`, wildcard and arbitrary equality constraints. Markers are compared across declarations without evaluating them against the host. Reordering equivalent boolean expressions can still produce a difference. A conditional dependency declared consistently in every wheel produces no difference.
 
@@ -65,9 +66,36 @@ Use each **exact expanded tag** in `python-abi-platform` form. A wheel tagged `p
 
 Use `/` in import-root paths, without globs, leading `./` or a wheel name. Required files must appear in every wheel. This covers a template or typing marker missing everywhere. A raw script, plugin or dependency omitted everywhere cannot be inferred by this comparison.
 
+### Require an extension on every target
+
+The same compiled module can have different filenames on Windows, macOS and Linux. Specify its case-sensitive path from the import root without the platform suffix. Separate Python identifiers with `/`. Use `--require-file` for an exact filename.
+
+```sh
+wheelscope dist/ --check --require-extension my_package/_core
+```
+
+An equivalent policy for the example project is
+
+```json
+{"project": "my-package", "require_extensions": ["my_package/_core"]}
+```
+
+This checks for common [CPython extension filenames](https://docs.python.org/3/c-api/extension-modules.html). It never opens the native library. A pure Python fallback, a stub or a DLL with the same stem does not satisfy the request. Several matching filenames count once.
+
+| Target | Examples for `my_package/_core` |
+| --- | --- |
+| Windows | `my_package/_core.pyd`, `my_package/_core.cp311-win_amd64.pyd` |
+| macOS | `my_package/_core.cpython-311-darwin.so` |
+| Linux | `my_package/_core.cpython-311-x86_64-linux-gnu.so` |
+| macOS or Linux | `my_package/_core.so`, `my_package/_core.abi3.so`, `my_package/_core.abi3t.so` |
+
+The check uses the target wheel tags, independent of the machine running WheelScope. A universal `any` wheel cannot satisfy a native requirement. Unrecognized platform families, mixed OS tags or non-CPython interpreter tags other than generic Python tags stop the extension check. Without a requirement, these restrictions do not apply.
+
+The check catches some visibly incompatible filenames, such as a Darwin suffix in a Linux wheel. It does not verify architecture, ABI, library dependencies, actual imports or implementation quality. Unusual build backends may use unrecognized suffixes. Review [the PyArrow example](evidence.md#checking-a-compiled-extension) before requiring a feature that is optional on some platforms.
+
 ## Intentional differences
 
-Use one explicitly named UTF-8 JSON policy. Its `project` field is required. CLI requirements are added to the policy. The [working demo policy](../examples/policy.json) requires three targets and two files and allows only a missing Windows command. Run this example from the repository root, or download that policy and substitute its path.
+Use one explicitly named UTF-8 JSON policy. Its `project` field is required. CLI requirements are added to the policy. Use `require_extensions` for extension names you need on every target. The [working demo policy](../examples/policy.json) requires three targets and two files and allows only a missing Windows command. Run this example from the repository root, or download that policy and substitute its path.
 
 ```sh
 wheelscope --demo --policy examples/policy.json --check
@@ -89,7 +117,7 @@ Expect exit `1` because the two missing Windows stubs still need review. To appr
 }
 ```
 
-One exception covers one item. All listed tags must exist. They must identify exactly the affected wheels and include every tag on those wheels. An exception cannot hide an inconsistent rebuild that shares a tag with a wheel containing the item. Required files cannot be waived. Delete obsolete exceptions when a gap closes. If a gap grows or disappears, `--check` returns `1` until you review the policy. Keep the policy in trusted version control, separate from unreviewed artifacts.
+One exception covers one item. All listed tags must exist. They must identify exactly the affected wheels and include every tag on those wheels. An exception cannot hide an inconsistent rebuild that shares a tag with a wheel containing the item. Required files and extension names cannot be waived. Delete obsolete exceptions when a gap closes. If a gap grows or disappears, `--check` returns `1` until you review the policy. Keep the policy in trusted version control, separate from unreviewed artifacts.
 
 ## GitHub Actions
 

@@ -24,7 +24,7 @@ jobs:
           - os: windows-latest
             python: '3.13'
             packaging: '26.4'
-          - os: macos-latest
+          - os: macos-26-intel
             python: '3.14'
             packaging: '26.4'
     runs-on: ${{ matrix.os }}

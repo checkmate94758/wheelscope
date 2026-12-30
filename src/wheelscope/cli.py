@@ -63,7 +63,7 @@ def _parser() -> _Parser:
         epilog="""Scope
   Compare .py, .pyi, py.typed, script paths, entry points, dependencies, extras
   and Python requirements. File contents and native code are not compared.
-  Require files or tags explicitly to catch omissions across all supplied wheels.
+  Require files, extension names or tags to catch omissions in every wheel.
 
 Examples
   wheelscope --demo
@@ -111,6 +111,13 @@ Exit codes
         help="Require an exact import-root path in every wheel (repeatable)",
     )
     parser.add_argument(
+        "--require-extension",
+        action="append",
+        default=[],
+        metavar="STEM",
+        help="Require a CPython extension filename like atlas/_core on every target (repeatable)",
+    )
+    parser.add_argument(
         "--require-tag",
         action="append",
         default=[],
@@ -132,6 +139,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.policy[0] if args.policy else None,
             files=tuple(args.require_file),
             tags=tuple(args.require_tag),
+            extensions=tuple(args.require_extension),
         )
         report = run_demo(policy) if args.demo else compare(_discover(args.paths), policy)
         if args.format == "json":

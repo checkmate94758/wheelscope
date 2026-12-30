@@ -28,6 +28,12 @@ python3 wheelscope.pyz dist/ -f html > report.html
 python3 wheelscope.pyz dist/ --check --require-tag cp312-cp312-win_amd64 --require-file my_package/py.typed
 ```
 
+如果同一个原生扩展在 Windows 叫 `_core.cp311-win_amd64.pyd`，在 Mac 上叫 `_core.cpython-311-darwin.so`，可以只写共同的路径。比如下面这条命令要求每个安装包都有这个扩展文件。检查范围仅限文件名，无法保证它能正常加载。可查看 [PyArrow 实例](evidence.md#checking-a-compiled-extension)。
+
+```sh
+python3 wheelscope.pyz dist/ --check --require-extension my_package/_core
+```
+
 默认只报告发现。加 `--check` 后需要复核时返回 1，输入无效或未能完成检查时始终返回 2。返回 0 仅说明本次检查在选定范围内完成并满足退出条件。还需要在目标机器上实际安装测试。
 
 报告包含文件名、依赖声明与例外原因，公开前请检查。GitHub Action 会把报告写进任务摘要。详见[使用说明](usage.md)和[英文首页](../README.md)。

@@ -37,6 +37,7 @@ class Policy:
     require_files: tuple[str, ...] = ()
     require_tags: tuple[str, ...] = ()
     allow: tuple[ExceptionRule, ...] = ()
+    require_extensions: tuple[str, ...] = ()
 
 
 def _clean_string(value: object, label: str, limit: int = 8192) -> str:
@@ -81,6 +82,13 @@ def _tags(value: object, label: str) -> tuple[str, ...]:
     return tags
 
 
+def _extensions(value: object, label: str) -> tuple[str, ...]:
+    items = _strings(value, label)
+    if any(not part.isidentifier() for item in items for part in item.split("/")):
+        raise ValueError(f"{label} expects paths like acme/_core without a filename suffix")
+    return items
+
+
 def _unique_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
     obj = dict(pairs)
     if len(obj) != len(pairs):
@@ -105,10 +113,13 @@ def _policy_data(path: Path) -> dict[str, object]:
     if not isinstance(data, dict) or not data.keys() <= {
         "project",
         "require_files",
+        "require_extensions",
         "require_tags",
         "allow",
     }:
-        raise ValueError("policy accepts only project, require_files, require_tags and allow")
+        raise ValueError(
+            "policy accepts only project, require_files, require_extensions, require_tags and allow"
+        )
     if "project" not in data:
         raise ValueError("policy must name its project")
     return data
@@ -139,7 +150,11 @@ def _exceptions(value: object, required: tuple[str, ...]) -> tuple[ExceptionRule
 
 
 def load_policy(
-    path: Path | None, *, files: tuple[str, ...] = (), tags: tuple[str, ...] = ()
+    path: Path | None,
+    *,
+    files: tuple[str, ...] = (),
+    tags: tuple[str, ...] = (),
+    extensions: tuple[str, ...] = (),
 ) -> Policy:
     """Merge explicit command-line requirements with a project-bound JSON policy."""
     data = _policy_data(path) if path is not None else {}
@@ -168,6 +183,16 @@ def load_policy(
             | set(_tags(list(tags), "--require-tag"))
         )
     )
+    required_extensions = tuple(
+        sorted(
+            set(_extensions(data.get("require_extensions", []), "require_extensions"))
+            | set(_extensions(list(extensions), "--require-extension"))
+        )
+    )
     return Policy(
-        project, required, required_tags, _exceptions(data.get("allow", []), required)
+        project=project,
+        require_files=required,
+        require_tags=required_tags,
+        allow=_exceptions(data.get("allow", []), required),
+        require_extensions=required_extensions,
     )

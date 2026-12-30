@@ -229,6 +229,105 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result["missing_tags"], [WIN])
         self.assertEqual(result["groups"], [])
 
+    def test_platform_suffixes_count_each_required_extension_once(self) -> None:
+        core, codec = "demo_pkg/_core", "demo_pkg/native/codec"
+        self.wheel(
+            "cp311-cp311-manylinux_2_17_x86_64",
+            f"{core}.cpython-311-x86_64-linux-gnu.so",
+            f"{codec}.abi3.so",
+            f"{codec}.so",
+            "demo_pkg/unrelated.so",
+        )
+        self.wheel("cp311-cp311-macosx_11_0_arm64", f"{core}.abi3.so", f"{codec}.so")
+        self.wheel("cp311-cp311-win_amd64", f"{core}.cp311-win_amd64.pyd", f"{codec}.pyd")
+        data = self.report(
+            self.dist, "--check", "--require-extension", codec, "--require-extension", core
+        )
+        self.assertEqual(data["require_extensions"], [core, codec])
+        self.assertEqual(data["checked"]["extension"], 2)
+        self.assertEqual([w["counts"]["extension"] for w in data["wheels"]], [2, 2, 2])
+        self.assertEqual(data["groups"], [])
+
+    def test_native_differences_are_opt_in_and_only_fail_in_check_mode(self) -> None:
+        core = "demo_pkg/_core"
+        linux = self.wheel(LINUX, f"{core}.so")
+        win = self.wheel(WIN)
+        default = self.report(self.dist, "--check")
+        self.assertEqual(default["groups"], [])
+        self.assertEqual(default["checked"].get("extension", 0), 0)
+
+        args = (self.dist, "--require-extension", core)
+        data = self.report(*args)
+        self.assertEqual(data, self.report(*args, "--check", code=1))
+        self.assertEqual(data["summary"]["differences"], 1)
+        (group,) = data["groups"]
+        self.assertEqual(group["kind"], "extension")
+        self.assertTrue(group["required"])
+        self.assertEqual(group["items"], [core])
+        indices = {w["filename"]: w["id"] for w in data["wheels"]}
+        self.assertEqual(group["present_in"], [indices[linux.name]])
+        self.assertEqual(group["missing_from"], [indices[win.name]])
+
+    def test_fallbacks_wrong_paths_and_foreign_suffixes_are_not_extensions(self) -> None:
+        core = "demo_pkg/_core"
+        common = (f"{core}.py", f"{core}.pyi", f"{core}.dll")
+        self.wheel(MAC, *common, f"{core}.pyd", "other/_core.so", f"{core}_test.so")
+        self.wheel(WIN, *common, f"{core}.so", "other/_core.pyd", f"{core}_test.pyd")
+        data = self.report(self.dist, "--require-extension", core, "--check", code=1)
+        (group,) = data["groups"]
+        self.assertEqual(group["kind"], "extension")
+        self.assertEqual(group["items"], [core])
+        self.assertEqual(group["present_in"], [])
+        self.assertEqual(group["missing_from"], [1, 2])
+        self.assertEqual([w["counts"].get("extension", 0) for w in data["wheels"]], [0, 0])
+
+    def test_extension_policy_and_cli_merge_at_the_installed_import_root(self) -> None:
+        core, helper = "demo_pkg/_core", "demo_pkg/_helper"
+        self.wheel(LINUX, f"demo_pkg-1.2.0.data/platlib/{core}.so")
+        self.wheel(WIN, f"{core}.pyd")
+        self.policy.write_text(
+            json.dumps({"project": "demo-pkg", "require_extensions": [helper, core]}),
+            encoding="utf-8",
+        )
+        data = self.report(
+            self.dist, "--policy", self.policy, "--require-extension", core, "--check", code=1
+        )
+        self.assertEqual(data["require_extensions"], [core, helper])
+        self.assertEqual(data["checked"]["extension"], 2)
+        self.assertEqual([w["counts"]["extension"] for w in data["wheels"]], [1, 1])
+        (group,) = data["groups"]
+        self.assertEqual(group["items"], [helper])
+        self.assertEqual(group["missing_from"], [1, 2])
+
+    def test_extension_paths_must_be_slash_separated_identifiers(self) -> None:
+        self.wheel(MAC)
+        self.wheel(WIN)
+        for item in (
+            "demo_pkg/_core.so",
+            "demo_pkg/_core.cp311-win_amd64.pyd",
+            "demo_pkg/*",
+            "demo-pkg/_core",
+            "demo_pkg/3core",
+            "demo_pkg\\_core",
+            f"../{PRIVATE}",
+        ):
+            with self.subTest(item=item):
+                self.invoke(self.dist, "--require-extension", item, code=2)
+                self.policy.write_text(
+                    json.dumps({"project": "demo-pkg", "require_extensions": [item]}),
+                    encoding="utf-8",
+                )
+                self.invoke(self.dist, "--policy", self.policy, code=2)
+
+    def test_missing_extension_is_visible_in_every_human_format(self) -> None:
+        core = "demo_pkg/_core"
+        self.wheel(MAC, f"{core}.so")
+        self.wheel(WIN)
+        for fmt in ("text", "markdown", "html"):
+            with self.subTest(fmt=fmt):
+                out = self.invoke(self.dist, "--require-extension", core, "-f", fmt)
+                self.assertIn(core, unescape(out))
+
     def test_exception_must_match_the_exact_outstanding_gap(self) -> None:
         self.allow_windows_gap()
         self.wheel(MAC, STUB)

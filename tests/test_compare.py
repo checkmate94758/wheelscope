@@ -121,6 +121,53 @@ class ComparisonTests(unittest.TestCase):
         (group,) = evaluate(samples).groups
         self.assertEqual((group.kind, group.items), ("typed-marker", ("box/py.typed",)))
 
+    def test_extension_names_cannot_match_stale_foreign_builds(self) -> None:
+        prefix = "box/_core"
+        policy = Policy(require_extensions=(prefix,))
+        linux = "cp311-cp311-manylinux_2_17_x86_64"
+        mac = "cp311-cp311-macosx_11_0_arm64"
+        win = "cp311-cp311-win_amd64"
+        for tag, suffix in (
+            (mac, "cpython-311-x86_64-linux-gnu.so"),
+            (linux, "cpython-311-darwin.so"),
+            (linux, "cpython-310-x86_64-linux-gnu.so"),
+            (linux, "cpython-311-aarch64-linux-gnu.so"),
+            (linux, "cpython-311-backup.so"),
+            (win, "cp310-win_amd64.pyd"),
+            (win, "cp311-win_arm64.pyd"),
+            ("py3-none-any", "so"),
+        ):
+            with self.subTest(tag=tag, suffix=suffix):
+                sample = wheel(tag, f"{prefix}.{suffix}")
+                report = evaluate([sample, wheel(A, f"{prefix}.so")], policy)
+                (group,) = report.groups
+                self.assertEqual(group.items, (prefix,))
+                self.assertEqual(len(group.missing_from), 1)
+                self.assertEqual(report.wheels[group.missing_from[0] - 1].tags, (tag,))
+
+    def test_extension_names_across_cpython_builds(self) -> None:
+        policy = Policy(require_extensions=("_native",))
+        samples = [
+            wheel("cp37-cp37m-macosx_10_9_x86_64", "_native.cpython-37m-darwin.so"),
+            wheel("cp314-cp314t-win_amd64", "_native.cp314t-win_amd64.pyd"),
+            wheel(
+                "cp314-cp314t-musllinux_1_2_aarch64",
+                "_native.cpython-314t-aarch64-linux-musl.so",
+            ),
+            wheel("cp315-abi3t-manylinux_2_28_x86_64", "_native.abi3t.so"),
+        ]
+        report = evaluate(samples, policy)
+        self.assertFalse(report.needs_review)
+        self.assertEqual(report.checked, {"extension": 1})
+
+    def test_unrecognized_targets_do_not_get_a_native_result(self) -> None:
+        for tag in ("pp311-pypy311_pp73-win_amd64", "cp312-cp312-unknown", C + ".linux_x86_64"):
+            with self.subTest(tag=tag):
+                samples = [wheel(A, API), wheel(tag, API, "_core.so")]
+                self.assertFalse(evaluate(samples).needs_review)
+                with self.assertRaisesRegex(ValueError, "extension checks"):
+                    evaluate(samples, Policy(require_extensions=("_core",)))
+
     def test_budgets_refuse_partial_reports(self) -> None:
         for name in ("_MAX_TEXT", "_MAX_ENTRIES", "_MAX_DISTINCT", "_MAX_GROUP_CELLS"):
             with self.subTest(name=name), patch(f"wheelscope.compare.{name}", 1):

@@ -19,6 +19,37 @@ We also checked [all 24 Numba 0.66.0 wheels](../examples/numba-matrix.md) listed
 
 The full report is a separate snapshot. To reproduce it, place all 24 wheels for this version in a fresh directory and run `python3 wheelscope.pyz directory/ -f markdown`. The smaller replay below needs only three wheels.
 
+## Checking a compiled extension
+
+In [an earlier Windows report](https://github.com/apache/arrow/issues/24042), importing PyArrow's ORC support failed. [Arrow's maintainers](https://github.com/apache/arrow/issues/37381) later [enabled ORC for Windows wheels](https://github.com/apache/arrow/pull/40609). This is an example of a platform feature difference. Release requirements determine whether it matters.
+
+We checked two releases independently. For each version we verified the sizes and SHA-256 digests of three CPython 3.11 wheels against PyPI. We also inspected their archive listings independently of WheelScope.
+
+| Required stem `pyarrow/_orc` | macOS arm64 | Linux x86-64 | Windows x64 | Check |
+| --- | --- | --- | --- | --- |
+| [15.0.2](https://pypi.org/project/pyarrow/15.0.2/#files) | .so present | .so present | No matching .pyd | [1 item to review](../examples/pyarrow.md) |
+| [16.0.0](https://pypi.org/project/pyarrow/16.0.0/#files) | .so present | .so present | .pyd present | Checked items match |
+
+The path `pyarrow/orc.py` was present in all six. In 16.0.0 the Windows wheel also had `pyarrow/_orc.cp311-win_amd64.pyd`. The filename check says nothing about whether Python can load the library. See [supported suffixes and limits](usage.md#require-an-extension-on-every-target).
+
+To repeat this optional check, download the wheels below from PyPI's file host into separate directories named for each version. Keep the original filenames. The six files total about 180 MB and are separate from the smaller replay suite.
+
+| File | Bytes |
+| --- | ---: |
+| [pyarrow-15.0.2-cp311-cp311-macosx_11_0_arm64.whl](https://files.pythonhosted.org/packages/47/cb/be17c4879e60e683761be281d955923d586a572fbc2503e08f08ca713349/pyarrow-15.0.2-cp311-cp311-macosx_11_0_arm64.whl) | 24,217,346 |
+| [pyarrow-15.0.2-cp311-cp311-manylinux_2_28_x86_64.whl](https://files.pythonhosted.org/packages/61/94/0b28417737ea56a4819603c0024c8b24365f85154bb938785352e09bea55/pyarrow-15.0.2-cp311-cp311-manylinux_2_28_x86_64.whl) | 38,346,410 |
+| [pyarrow-15.0.2-cp311-cp311-win_amd64.whl](https://files.pythonhosted.org/packages/96/2f/0092154f3e1ebbc814de1f8a9075543d77a7ecc691fbad407df174799abe/pyarrow-15.0.2-cp311-cp311-win_amd64.whl) | 24,799,922 |
+| [pyarrow-16.0.0-cp311-cp311-macosx_11_0_arm64.whl](https://files.pythonhosted.org/packages/75/97/5c1e0169ea1ee22f675801956682ef44731c0ccf1c0361a37e9701f46107/pyarrow-16.0.0-cp311-cp311-macosx_11_0_arm64.whl) | 25,991,316 |
+| [pyarrow-16.0.0-cp311-cp311-manylinux_2_28_x86_64.whl](https://files.pythonhosted.org/packages/d5/73/d5588e2bd671aabe02e1e11b12966fa1a066767b20340885964f5d4e1862/pyarrow-16.0.0-cp311-cp311-manylinux_2_28_x86_64.whl) | 40,766,741 |
+| [pyarrow-16.0.0-cp311-cp311-win_amd64.whl](https://files.pythonhosted.org/packages/51/e6/83d51c9822ea0232548f73e39bc25e9a4b658422100d5b23d7abc9e871b0/pyarrow-16.0.0-cp311-cp311-win_amd64.whl) | 25,875,894 |
+
+```sh
+python3 wheelscope.pyz 15.0.2/ --check --require-extension pyarrow/_orc
+python3 wheelscope.pyz 16.0.0/ --check --require-extension pyarrow/_orc
+```
+
+The first command should exit 1 and the second should exit 0. Run them separately if your shell stops on a failed check.
+
 ## Repeat the Numba comparison
 
 From a checkout of this repository, place [wheelscope.pyz](https://github.com/checkmate94758/wheelscope/releases/download/v0.1.0/wheelscope.pyz) in the repository root. Use a fresh directory for samples. This example downloads about 9.3 MB from PyPI’s file host.
